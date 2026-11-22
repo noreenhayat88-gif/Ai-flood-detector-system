@@ -1,32 +1,32 @@
 FLOOD EMERGENCY PACKET (offline copy)
 ==========================================
-Created:      2026-11-21 22:53
-Your spot:    West bank, near Station Rd (map row 6, column 0)
-Water level:  1.50 m   |   Travel by: Pedestrian
+Created:      2026-11-22 00:55
+Your spot:    East bank, near Hospital Rd (map row 8, column 24)
+Water level:  4.79 m   |   Travel by: Pedestrian
 
 SHELTERS
-  Shelter A (Govt School): 85% full
-  Shelter B (Community Hall): 40% full
+  Shelter A (Govt School): FULL
+  Shelter B (Community Hall): 66% full
 
 YOUR ROUTE
   Go to: Shelter B (Community Hall)
-  Total Distance: 1,500 meters | Estimated Time: 18.0 mins
+  Total Distance: 400 meters | Estimated Time: 4.8 mins
   Deepest water on route: 0.0 m
 
 STEP BY STEP
-  1. Go North 2 blocks (100 m)
-  2. Turn right, go East 28 blocks (1400 m) | North Bridge
+  1. Go North 4 blocks (200 m)
+  2. Turn right, go East 4 blocks (200 m)
   3. Arrive at Shelter B (Community Hall)
 
 FORECAST (moderate rain, +0.25 m per hour)
   Hour | Water level | Route
-     0 |     1.50 m | dry
-     2 |     2.00 m | dry
-     4 |     2.50 m | dry
-     6 |     3.00 m | dry
-     8 |     3.50 m | wet, use caution
-    10 |     4.00 m | dry
-    12 |     4.50 m | wet, use caution
+     0 |     4.79 m | dry
+     2 |     5.29 m | dry
+     4 |     5.79 m | dry
+     6 |     6.29 m | dry
+     8 |     6.79 m | wet, use caution
+    10 |     7.00 m | wet, use caution
+    12 |     7.00 m | wet, use caution
 
 CALL NOW (numbers can differ by district)
   1122            Rescue 1122 (Sindh Emergency Service)
@@ -36,7 +36,7 @@ CALL NOW (numbers can differ by district)
   16              Fire brigade (Karachi)
 
 MESSAGE TO SEND (SMS or WhatsApp)
-  FLOOD EMERGENCY. I need rescue. Location: West bank, near Station Rd (map square row 6, column 0). Water around me: 0.0 m.
+  FLOOD EMERGENCY. I need rescue. Location: East bank, near Hospital Rd (map square row 8, column 24). Water around me: 0.0 m.
 
 WHILE YOU WAIT
   Go to the highest floor. Stay away from floodwater and electric wires. Keep your phone charged.
