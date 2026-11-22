@@ -1167,24 +1167,6 @@ class MainWindow(QMainWindow):
         ok = self.export_msg.startswith("Saved")
         self.p_msg.setStyleSheet(f"color: {GOOD_TXT if ok else (BAD_TXT if self.export_msg else '#c9d4de')};")
 
-    def export_packet(self):
-        """Save the whole plan as a .txt file for offline use (Person 3's export code)."""
-        best, _ = self.plan_route()
-        steps = nav.steps_text(self.town, best["path"], self.level, best["shelter"]) if best else []
-        rows = nav.forecast_rows(self.town, self.map.me, self.level, self.rain, self.mobility,
-                                 self.map.blocked, self.map.closed)
-        text = nav.build_packet(self.town, self.map.me, self.level, self.mobility, self.rain,
-                                self.map.closed, best, steps, rows)
-        try:
-            self.export_msg = f"Saved: {nav.export_packet(text)}"
-        except OSError as error:
-            self.export_msg = f"Could not save the file: {error}"
-        self.update_plan_panel()
 
-
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    app.setStyleSheet(STYLE)
-    window = MainWindow()
-    window.show()
-    sys.exit(app.exec())
+    
+    
