@@ -59,3 +59,62 @@ class Town:
 
     def depth(self, r, c, level):
         return max(0.0, level - self.elev[r][c])
+
+def neighbors(grid, node):
+    rows = len(grid)
+    cols = len(grid[0])
+
+    r, c = node
+
+    for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        nr, nc = r + dr, c + dc
+
+        if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] is not None:
+            yield (nr, nc), grid[nr][nc]
+
+def heuristic(a,b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+def rebuild(came_from,goal):
+        if goal not in came_from:
+            return None
+        path, node = [],goal
+        while node is not None:
+            path.append(node)
+            node = came_from[node]
+        return path[::-1]
+
+def path_cost(grid,path):
+        return sum(grid[r][c] for r,c in path[1:]) if path else None
+
+def bfs(grid,start,goal):
+        came, order = {start : None}, []
+        q = deque([start])
+        while q:
+            node = q.popleft()
+            order.append(node)
+            if node == goal:
+                break
+            for nb, _ in neighbors(grid,node):
+                if nb not in came:
+                    came[nb] = node
+                    q.append(nb)
+        return came, order
+
+def dfs(grid,start,goal):
+        came, order, seen = {start: None}, [], set ()
+        stack = [start]
+        while stack:
+            node = stack.pop()
+            if node in seen:
+                continue
+            seen.add(node)
+            order.append(node)
+            if node == goal:
+                break
+            for nb, _ in neighbors(grid, node):
+                if nb not in seen and nb not in came:
+                    came[nb] = node
+                    stack.append(nb)
+        return came, order
+                    
