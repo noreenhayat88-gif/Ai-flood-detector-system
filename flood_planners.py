@@ -223,3 +223,86 @@ def comparison(town, levels=(0.5, 1.5, 3.0, 4.5, 5.5)):
             else:
                 print(f"{name:<9}{res['steps']:>7}{res['cost']:>9.1f}{res['explored']:>10}"
                       f"{res['ms']:>9.2f}{crossing_row(res['path']):>12}")
+
+def run_demo():
+    try:
+        import pygame
+    except ImportError:
+        sys.exit("Install pygame first: pip install pygame")
+
+    CELL, PANEL = 28, 110
+    W, H = COLS * CELL, ROWS * CELL + PANEL
+    pygame.init()
+    screen = pygame.display.set_mode((W, H))
+    pygame.display.set_caption("AI Flood Escape and Safe Route Planner")
+    font = pygame.font.SysFont("arial", 16)
+    big = pygame.font.SysFont("arial", 20, bold=True)
+    clock = pygame.time.Clock()
+
+    town = Town()
+    names = list(ALGORITHMS)
+    algo, level, playing, show_explored = "A*", LEVEL_MIN, False, True
+    last_tick = 0
+    result = None
+    dirty = True
+   
+    def water_color(depth):
+        t = min(depth / BLOCK_DEPTH, 1.0)
+        return (int(170 - 130 * t), int(210 - 120 * t), int(245 - 85 * t))
+    while True:
+        for e in pygame.event.get():
+            if e.type == pygame.QUIT:
+                return
+            if e.type == pygame.KEYDOWN:
+                if e.key == pygame.K_ESCAPE:
+                    return
+                if e.key == pygame.K_SPACE:
+                    playing = not playing
+                elif e.key == pygame.K_RIGHT:
+                    level, dirty = min(LEVEL_MAX, level + LEVEL_STEP), True
+                elif e.key == pygame.K_LEFT:
+                    level, dirty = max(LEVEL_MIN, level - LEVEL_STEP), True
+                elif e.key == pygame.K_r:
+                    level, playing, dirty = LEVEL_MIN, False, True
+                elif e.key == pygame.K_e:
+                    show_explored = not show_explored
+                elif pygame.K_1 <= e.key <= pygame.K_5:
+                    algo, d,rty = names[e.key - pygame.K_1], True
+
+        now = pygame.time.get_ticks()
+        if playing and now - last_tick > 700:
+            last_tick = now
+            if level < LEVEL_MAX:
+                level, dirty = min(LEVEL_MAX, level + LEVEL_STEP), True
+            else:
+                playing = False
+
+        if dirty:
+            grid = town.cost_grid(level)
+            result = plan(grid, algo)
+            dirty = False  
+
+        screen.fill((245, 245, 245))
+        explored = set(result["order"]) if show_explored else set()
+        for r in range(ROWS):
+            for c in range(COLS):
+                rect = pygame.Rect(c * CELL, r * CELL, CELL - 1, CELL - 1)
+                depth = town.depth(r, c , level)
+                if town.building[r][c]:
+                    col = (90, 90, 96)
+                elif depth >= BLOCK_DEPTH:
+                    col = (20, 40, 110)
+                elif depth > 0:
+                    col = water_color(depth)
+                else:
+                    col = (225, 215, 190)
+                if (r, c) in explored and not town.building[r][c] and depth < BLOCK_DEPTH:
+                    col = tuple(int(v * 0.8 + 255 * 0.2 * (i == 1)) for i, v in enumerate(col)) 
+                pygame.draw.rect(screen, col, rect)
+
+        if result["path"]:
+            pts = [(c * CELL + CELL // 2, r * CELL + CELL // 2) for r, c in result["path"]]
+            pygame.draw.lines(screen, (220, 40, 40), False, pts, 5)
+        for (r, c), col in ((START, (40, 170, 70)), (GOAL, (240, 190, 30))):
+             pygame.draw.circle(screen, col, (c * CELL + CELL // 2, r * CELL + CELL // 2), CELL // 2 - 2)
+             pygame.draw.circle(screen, (0, 0, 0), (c * CELL + CELL // 2, r * CELL + CELL // 2), CELL // 2 - 2, 2)
