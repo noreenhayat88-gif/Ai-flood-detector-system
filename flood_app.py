@@ -13,6 +13,12 @@ from PySide6.QtCore import Qt, QTimer, QRectF, QPointF, Signal
 
 SCREENS = ["In the flood", "Rescue team", "Forecast", "Route plan"]
 
+# (normal colour, bright colour) for each screen button
+SCREEN_COLOURS = [("#17503f", "#1f8a68"),   # In the flood - green
+                  ("#18456b", "#2271b3"),   # Rescue team  - blue
+                  ("#52407a", "#7656b8"),   # Forecast     - purple
+                  ("#6e4a1d", "#b0742a")]   # Route plan   - brown
+
 GOOD, WARN, BAD = "#17794a", "#c77d00", "#b3261e"
 # brighter versions, for text on the dark background
 GOOD_TXT, WARN_TXT, BAD_TXT = "#4ade80", "#fbbf24", "#f87171"
@@ -594,7 +600,7 @@ class MainWindow(QMainWindow):
         wrap = QVBoxLayout()
         wrap.setSpacing(8)
         row = QHBoxLayout()
-        row.setSpacing(14)
+        row.setSpacing(10)
         row.addWidget(Logo())
 
         text = QVBoxLayout()
@@ -618,8 +624,14 @@ class MainWindow(QMainWindow):
         self.group = QButtonGroup(self)
         self.group.setExclusive(True)
         for i, name in enumerate(SCREENS):
-            btn = QPushButton(name)
+            base, bright = SCREEN_COLOURS[i]
+            btn = QPushButton(f"{i + 1}. {name}")
             btn.setCheckable(True)
+            btn.setStyleSheet(
+                f"QPushButton {{ background: {base}; border: 1px solid {bright}; border-radius: 10px;"
+                f" padding: 12px 14px; font-weight: bold; }}"
+                f"QPushButton:hover {{ background: {bright}; }}"
+                f"QPushButton:checked {{ background: {bright}; border: 2px solid white; }}")
             btn.clicked.connect(lambda checked, n=i: self.show_screen(n))
             self.group.addButton(btn, i)
             row.addWidget(btn)
@@ -1167,6 +1179,24 @@ class MainWindow(QMainWindow):
         ok = self.export_msg.startswith("Saved")
         self.p_msg.setStyleSheet(f"color: {GOOD_TXT if ok else (BAD_TXT if self.export_msg else '#c9d4de')};")
 
+    def export_packet(self):
+        """Save the whole plan as a .txt file for offline use (Person 3's export code)."""
+        best, _ = self.plan_route()
+        steps = nav.steps_text(self.town, best["path"], self.level, best["shelter"]) if best else []
+        rows = nav.forecast_rows(self.town, self.map.me, self.level, self.rain, self.mobility,
+                                 self.map.blocked, self.map.closed)
+        text = nav.build_packet(self.town, self.map.me, self.level, self.mobility, self.rain,
+                                self.map.closed, best, steps, rows)
+        try:
+            self.export_msg = f"Saved: {nav.export_packet(text)}"
+        except OSError as error:
+            self.export_msg = f"Could not save the file: {error}"
+        self.update_plan_panel()
 
-    
-    
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    app.setStyleSheet(STYLE)
+    window = MainWindow()
+    window.show()
+    sys.exit(app.exec())
