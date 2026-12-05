@@ -267,7 +267,7 @@ def run_demo():
                 elif e.key == pygame.K_e:
                     show_explored = not show_explored
                 elif pygame.K_1 <= e.key <= pygame.K_5:
-                    algo, d,rty = names[e.key - pygame.K_1], True
+                    algo, dirty = names[e.key - pygame.K_1], True
 
         now = pygame.time.get_ticks()
         if playing and now - last_tick > 700:
@@ -306,3 +306,22 @@ def run_demo():
         for (r, c), col in ((START, (40, 170, 70)), (GOAL, (240, 190, 30))):
              pygame.draw.circle(screen, col, (c * CELL + CELL // 2, r * CELL + CELL // 2), CELL // 2 - 2)
              pygame.draw.circle(screen, (0, 0, 0), (c * CELL + CELL // 2, r * CELL + CELL // 2), CELL // 2 - 2, 2)
+
+        y = ROWS * CELL + 8
+        screen.blit(big.render(f"Algorithm: {algo}    Water level: {level:.2f}", True, (20, 20, 20)), (10, y))
+        if result["path"]:
+            info = (f"Route found: {result['steps']} steps, cost {result['cost']:.1f}, "
+                    f"{result['explored']} cells explored, {result['ms']:.2f} ms, bridge row {crossing_row(result['path'])}")
+            screen.blit(font.render(info, True, (20, 100, 20)), (10, y + 30))
+        else:
+            screen.blit(font.render("NO SAFE ROUTE: water has cut every road", True, (190, 20, 20)), (10, y + 30))
+        help_txt = "SPACE play/pause flood | LEFT/RIGHT water level | 1 BFS 2 DFS 3 UCS 4 Greedy 5 A* | E explored | R reset"
+        screen.blit(font.render(help_txt, True, (70, 70, 70)), (10, y + 58))
+        pygame.display.flip()
+        clock.tick(30)
+
+if __name__ == "__main__":
+    if "--demo" in sys.argv:
+        run_demo()
+    else:
+        comparison(Town())
