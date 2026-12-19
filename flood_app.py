@@ -19,6 +19,11 @@ SCREEN_COLOURS = [("#17503f", "#1f8a68"),   # In the flood - green
                   ("#52407a", "#7656b8"),   # Forecast     - purple
                   ("#6e4a1d", "#b0742a")]   # Route plan   - brown
 
+# (normal colour, bright colour) for the Travel by buttons
+MOBILITY_COLOURS = {"Pedestrian": ("#7a4a14", "#d98324"),   # orange
+                    "4x4":        ("#1c5a3a", "#2fa36b"),   # green
+                    "Boat":       ("#1b4a7a", "#2f86d6")}   # blue
+
 GOOD, WARN, BAD = "#17794a", "#c77d00", "#b3261e"
 # brighter versions, for text on the dark background
 GOOD_TXT, WARN_TXT, BAD_TXT = "#4ade80", "#fbbf24", "#f87171"
@@ -670,9 +675,15 @@ class MainWindow(QMainWindow):
         mob_row.addWidget(QLabel("Travel by:"))
         self.mob_group = QButtonGroup(self)
         for name in nav.MOBILITY:
+            base, bright = MOBILITY_COLOURS.get(name, ("#26384a", "#3b5a7a"))
             btn = QPushButton(name)
             btn.setCheckable(True)
             btn.setChecked(name == self.mobility)
+            btn.setStyleSheet(
+                f"QPushButton {{ background: {base}; border: 1px solid {bright}; border-radius: 9px;"
+                f" padding: 7px 16px; font-weight: bold; }}"
+                f"QPushButton:hover {{ background: {bright}; }}"
+                f"QPushButton:checked {{ background: {bright}; border: 2px solid white; }}")
             btn.clicked.connect(lambda checked, n=name: self.on_mobility(n))
             self.mob_group.addButton(btn)
             mob_row.addWidget(btn)
@@ -691,8 +702,14 @@ class MainWindow(QMainWindow):
         ctl.addWidget(self.land_widget)
         ctl.addStretch()
         self.play_btn = QPushButton("Start flood")
+        self.play_btn.setStyleSheet(
+            "QPushButton { background: #1c5a3a; border: 1px solid #2fa36b; border-radius: 9px; font-weight: bold; }"
+            "QPushButton:hover { background: #2fa36b; }")
         self.play_btn.clicked.connect(self.toggle_play)
         reset_btn = QPushButton("Reset")
+        reset_btn.setStyleSheet(
+            "QPushButton { background: #7a2020; border: 1px solid #d94a4a; border-radius: 9px; font-weight: bold; }"
+            "QPushButton:hover { background: #d94a4a; }")
         reset_btn.clicked.connect(self.reset)
         ctl.addWidget(self.play_btn)
         ctl.addWidget(reset_btn)
@@ -1047,8 +1064,17 @@ class MainWindow(QMainWindow):
         self.set_hero(text, f"Go to {best['shelter']}  -  crossing: {nav.via(best['path'])}", colour)
         self.cards.show()
         self.cards.set_values(m["meters"], m["minutes"], m["max_depth"], status)
-        self.details.setText(advice)
+        home = self.home_note(self.map.me, "You are")
+        self.details.setText((home + "<br><br>" if home else "") + advice)
         self.details.show()
+
+    def home_note(self, cell, who):
+        """Short message when a person is inside a building (at home): the route starts by walking out."""
+        r, c = cell
+        if not self.town.building[r][c]:
+            return ""
+        return (f"{who} inside a building (at home). The route starts by leaving the building "
+                f"through the nearest street.")
 
     # ---------- panel: Rescue team ----------
     def update_rescue_panel(self):
@@ -1062,18 +1088,20 @@ class MainWindow(QMainWindow):
 
         vr, vc = self.map.victim
         where = f"Victim at row {vr}, col {vc}  -  blocked roads: {len(self.map.blocked)}"
+        home = self.home_note(self.map.victim, "The victim is")
 
         # insight: safest route with the fewest squares searched
         found = [(n, x) for n, x in res.items() if x["path"]]
         if found:
             low = min(x["cost"] for _, x in found)
             safest = [(n, x) for n, x in found if abs(x["cost"] - low) < 1e-6]
-            best_name, best_res = min(safest, key=lambda t: t[1]["explored"])
-            names = ", ".join(n for n, _ in safest)
+            # fewest squares searched wins; on a tie prefer the algorithm that is GUARANTEED to find
+            # the safest route (A* and UCS), then BFS, and Greedy / DFS last
+            trust = {"A*": 0, "UCS": 1, "BFS": 2, "Greedy": 3, "DFS": 4}
+            best_name, best_res = min(safest, key=lambda t: (t[1]["explored"], trust.get(t[0], 9)))
             self.r_insight.setText(
                 f"<b>Best choice: {best_name}</b><br>"
-                f"Safest cost {low:.1f} (reached by {names}) with only "
-                f"{best_res['explored']} squares searched.")
+                f"Safest cost {low:.1f}, {best_res['explored']} squares searched.")
             self.r_insight.show()
         else:
             self.r_insight.hide()
@@ -1083,7 +1111,8 @@ class MainWindow(QMainWindow):
             self.style_hero(self.r_hero, BAD)
             self.r_title.setText("SOS RECEIVED: NO ROUTE" if sos_here else "NO ROUTE TO VICTIM")
             self.r_sub.setText(where)
-            self.r_info.setText(f"Water or blocked roads cut the base off from the victim for a "
+            self.r_info.setText((home + "\n" if home else "") +
+                                f"Water or blocked roads cut the base off from the victim for a "
                                 f"{self.mobility}. Remove a blocked road, lower the water, change the "
                                 f"vehicle, or pick a spot next to a road.")
             return
@@ -1095,7 +1124,8 @@ class MainWindow(QMainWindow):
         self.r_sub.setText(where)
         self.r_cards.show()
         self.r_cards.set_values(m["meters"], m["minutes"], m["max_depth"], status)
-        self.r_info.setText(f"{algo} route by {self.mobility}  -  river crossing: "
+        self.r_info.setText((home + "\n" if home else "") +
+                            f"{algo} route by {self.mobility}  -  river crossing: "
                             f"{nav.via(chosen['path'])}  -  {chosen['explored']} squares searched")
 
     # ---------- panel: Forecast ----------

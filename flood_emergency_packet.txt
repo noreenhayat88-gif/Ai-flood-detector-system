@@ -1,32 +1,31 @@
 FLOOD EMERGENCY PACKET (offline copy)
 ==========================================
-Created:      2026-11-22 00:55
-Your spot:    East bank, near Hospital Rd (map row 8, column 24)
-Water level:  4.79 m   |   Travel by: Pedestrian
+Created:      2026-12-19 14:15
+Your spot:    East bank, near Hospital Rd (map row 7, column 28)
+Water level:  5.75 m   |   Travel by: Boat
 
 SHELTERS
   Shelter A (Govt School): FULL
-  Shelter B (Community Hall): 66% full
+  Shelter B (Community Hall): 74% full
 
 YOUR ROUTE
   Go to: Shelter B (Community Hall)
-  Total Distance: 400 meters | Estimated Time: 4.8 mins
+  Total Distance: 150 meters | Estimated Time: 3.0 mins
   Deepest water on route: 0.0 m
 
 STEP BY STEP
-  1. Go North 4 blocks (200 m)
-  2. Turn right, go East 4 blocks (200 m)
-  3. Arrive at Shelter B (Community Hall)
+  1. Go North 3 blocks (150 m)
+  2. Arrive at Shelter B (Community Hall)
 
-FORECAST (moderate rain, +0.25 m per hour)
+FORECAST (light rain, +0.10 m per hour)
   Hour | Water level | Route
-     0 |     4.79 m | dry
-     2 |     5.29 m | dry
-     4 |     5.79 m | dry
-     6 |     6.29 m | dry
-     8 |     6.79 m | wet, use caution
-    10 |     7.00 m | wet, use caution
-    12 |     7.00 m | wet, use caution
+     0 |     5.75 m | clear
+     2 |     5.95 m | clear
+     4 |     6.15 m | clear
+     6 |     6.35 m | clear
+     8 |     6.55 m | clear
+    10 |     6.75 m | clear
+    12 |     6.95 m | clear
 
 CALL NOW (numbers can differ by district)
   1122            Rescue 1122 (Sindh Emergency Service)
@@ -36,7 +35,7 @@ CALL NOW (numbers can differ by district)
   16              Fire brigade (Karachi)
 
 MESSAGE TO SEND (SMS or WhatsApp)
-  FLOOD EMERGENCY. I need rescue. Location: East bank, near Hospital Rd (map square row 8, column 24). Water around me: 0.0 m.
+  FLOOD EMERGENCY. I need rescue. Location: East bank, near Hospital Rd (map square row 7, column 28). Water around me: 0.0 m.
 
 WHILE YOU WAIT
   Go to the highest floor. Stay away from floodwater and electric wires. Keep your phone charged.
