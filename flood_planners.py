@@ -101,22 +101,24 @@ def bfs(grid,start,goal):
                     q.append(nb)
         return came, order
 
-def dfs(grid,start,goal):
-        came, order, seen = {start: None}, [], set ()
-        stack = [start]
-        while stack:
-            node = stack.pop()
-            if node in seen:
-                continue
-            seen.add(node)
-            order.append(node)
-            if node == goal:
-                break
-            for nb, _ in neighbors(grid, node):
-                if nb not in seen and nb not in came:
+
+def dfs(grid, start, goal):
+    came, order, seen = {start: None}, [], set()
+    stack = [start]
+    while stack:
+        node = stack.pop()
+        if node in seen:
+            continue
+        seen.add(node)
+        order.append(node)
+        if node == goal:
+            break
+        for nb, _ in neighbors(grid, node):
+            if nb not in seen:
+                if nb not in came or nb not in seen:
                     came[nb] = node
-                    stack.append(nb)
-        return came, order
+                stack.append(nb)
+    return came, order
 
 def ucs(grid,start,goal):
     came, cost, order = {start: None}, {start: 0.0}, []
@@ -154,26 +156,29 @@ def greedy(grid,start,goal):
                 heapq.heappush(pq, (heuristic(nb, goal), n, nb))
     return came, order
 
+
 def astar(grid, start, goal):
     came, cost, order = {start: None}, {start: 0.0}, []
-    pq, n = [(heuristic(start, goal), 0, start)], 0
+    h0 = heuristic(start, goal)
+    pq, n = [(h0, h0, 0, start)], 0
     done = set()
     while pq:
-        _, _, node = heapq.heappop(pq)
+        _, _, _, node = heapq.heappop(pq)
         if node in done:
             continue
         done.add(node)
         order.append(node)
         if node == goal:
             break
-        for nb,step in neighbors(grid,node):
+        for nb, step in neighbors(grid, node):
             ng = cost[node] + step
             if nb not in cost or ng < cost[nb]:
                 cost[nb] = ng
                 came[nb] = node
                 n += 1
-                heapq.heappush(pq, (ng + heuristic(nb, goal), n, nb))
-    return came, order 
+                h = heuristic(nb, goal)
+                heapq.heappush(pq, (ng + h, h, n, nb))
+    return came, order
 
 ALGORITHMS = { 
     "BFS" : bfs,
